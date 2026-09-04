@@ -2,7 +2,7 @@
 
 # Hi there! 👋 I'm Anuj Kakumanu
 
-**Computer Science Student @ Rutgers University | Aspiring Software Engineer**
+**Computer Science Student @ Rutgers Honors College | Software Developer**
 
 I'm passionate about building impactful software, solving real world problems, and diving deep into machine learning, artificial intelligence, and algorithmic investing. 
 
