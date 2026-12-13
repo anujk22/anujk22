@@ -8,10 +8,15 @@ const USER = process.env.SKYLINE_USER || 'anujk22';
 const OUT = 'assets';
 const NAME = 'anuj kakumanu';
 
-// Weeks that get a small lit sign on the roof. Shown only while inside the window.
+// Weeks that get a small lit sign on the roof: hackathon placements.
+// Shown only while the week is inside the one-year window. Dates marked ~ are estimates.
 const EVENTS = [
-  { date: '2026-04-04', note: 'ripple, rutgers mtc hackathon 2026, 1st place' },
-  { date: '2025-10-11', note: 'ruhealthhacks 2025, 1st place' },
+  { date: '2025-10-11', note: 'triage flow, rutgers health hackathon 2025, 1st' },
+  { date: '2026-03-07', note: "~ where's waldo, createru designathon 2026, 2nd" },
+  { date: '2026-04-04', note: 'ripple, mtc hackathon 2026, 1st' },
+  { date: '2026-07-20', note: '~ reverie, qwen cloud global ai hackathon, top 10' },
+  { date: '2026-09-19', note: '~ yonder, the new york city hackathon 2026, 2nd' },
+  { date: '2026-10-10', note: '~ rounds, rutgers health hack 2026, 2nd' },
 ];
 
 const W = 1200, H = 340, STREET = 296;
@@ -244,13 +249,13 @@ function draw(theme, weeks, total, now) {
     const h = wk.count === 0 ? 10 + r() * 16 : 34 + Math.sqrt(t) * 178 + r() * 10;
     const top = STREET - h;
     const shape = r();
-    let roof = top;
+    let roof = top, roofL = x, roofR = x + bw;
     const fill = T.front[Math.floor(r() * T.front.length)];
     let body = rect(x, top, bw, h);
     if (h > 70 && shape < 0.35) {
       const inset = bw * (0.18 + r() * 0.12), sh = 8 + r() * 18;
       body += rect(x + inset, top - sh, bw - inset * 2, sh);
-      roof = top - sh;
+      roof = top - sh; roofL = x + inset; roofR = x + bw - inset;
     } else if (h > 50 && shape < 0.6) {
       const tw = bw * 0.35, th = 5 + r() * 5;
       body += rect(x + bw * (0.15 + r() * 0.4), top - th, tw, th);
@@ -274,16 +279,20 @@ function draw(theme, weeks, total, now) {
     }
 
     // the busiest week gets an antenna and an aircraft light
-    if (wk === peak && wk.count > 0) {
-      const ax = f(x + bw / 2);
+    const hasSign = wk.count > 0 && EVENTS.some((e) => e.date >= wk.start && e.date <= wk.end);
+    const hasMast = wk === peak && wk.count > 0;
+    const rw = roofR - roofL;
+    if (hasMast) {
+      const ax = f(hasSign ? roofR - 2 : roofL + rw / 2);
       extras += `<rect x="${ax - 0.6}" y="${f(roof - 26)}" width="1.2" height="26" fill="${T.rim}"/>`;
       extras += `<circle cx="${ax}" cy="${f(roof - 27)}" r="2" fill="${T.beacon}" class="bl"/>`;
     }
     // hackathon weeks get a small sign on the roof
-    if (EVENTS.some((e) => e.date >= wk.start && e.date <= wk.end) && wk.count > 0) {
-      const sx = x + bw / 2 - 7, sy = roof - 11;
-      extras += `<rect x="${f(x + bw / 2 - 0.5)}" y="${f(sy + 6)}" width="1" height="5" fill="${T.rim}"/>`;
-      extras += `<g class="sg" filter="url(#glow)"><rect x="${f(sx)}" y="${f(sy)}" width="14" height="6" rx="1" fill="${T.sign}"/></g>`;
+    if (hasSign) {
+      const cx = hasMast ? roofL + Math.min(7, rw / 2 - 1) : roofL + rw / 2;
+      const sw = hasMast ? Math.min(12, rw - 4) : 14, sy = roof - 11;
+      extras += `<rect x="${f(cx - 0.5)}" y="${f(sy + 6)}" width="1" height="5" fill="${T.rim}"/>`;
+      extras += `<g class="sg" filter="url(#glow)"><rect x="${f(cx - sw / 2)}" y="${f(sy)}" width="${f(sw)}" height="6" rx="1" fill="${T.sign}"/></g>`;
     }
   });
   city.push(bodies);
